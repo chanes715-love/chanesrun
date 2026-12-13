@@ -13,8 +13,8 @@
             --jp-kachiiro: #162e4d;   /* 勝色：極深藍 */
             --jp-ai: #1f4e79;         /* 藍色：傳統藍染 */
             --jp-asagi: #3b82a6;      /* 淺蔥：清透中藍 */
-            --jp-mizuiro: #d8e8f4;    /* 水色：淡藍邊框 */
-            --jp-washi: #f5f9fc;      /* 雲白：和紙底色 */
+            --jp-mizuiro: #b5d5ee;    /* 水色：淡藍邊框 */
+            --jp-washi: #d8ecfa;      /* 淺藍：日式水色底 */
         }
 
         body {
@@ -24,15 +24,15 @@
             position: relative;
         }
 
-        /* 淡雅日式青海波（Seigaiha）背景紋樣 */
+        /* 淺藍色日式青海波（Seigaiha）背景 */
         .seigaiha-bg {
-            background-color: #f5f9fc;
+            background-color: #d8ecfa;
             background-image:
-                radial-gradient(circle at 100% 150%, #f5f9fc 24%, #e5eff7 25%, #e5eff7 27%, #f5f9fc 28%, #f5f9fc 36%, #e5eff7 36%, #e5eff7 39%, transparent 40%, transparent),
-                radial-gradient(circle at 0 150%, #f5f9fc 24%, #e5eff7 25%, #e5eff7 27%, #f5f9fc 28%, #f5f9fc 36%, #e5eff7 36%, #e5eff7 39%, transparent 40%, transparent),
-                radial-gradient(circle at 50% 100%, #e5eff7 10%, #f5f9fc 11%, #f5f9fc 23%, #e5eff7 24%, #e5eff7 29%, #f5f9fc 30%, #f5f9fc 43%, #e5eff7 44%, #e5eff7 49%, #f5f9fc 50%, #f5f9fc 63%, #e5eff7 64%, #e5eff7 70%, transparent 71%, transparent),
-                radial-gradient(circle at 100% 50%, #e5eff7 5%, #f5f9fc 6%, #f5f9fc 15%, #e5eff7 16%, #e5eff7 19%, #f5f9fc 20%, #f5f9fc 30%, #e5eff7 31%, #e5eff7 34%, #f5f9fc 35%, #f5f9fc 45%, #e5eff7 46%, #e5eff7 49%, transparent 50%, transparent),
-                radial-gradient(circle at 0 50%, #e5eff7 5%, #f5f9fc 6%, #f5f9fc 15%, #e5eff7 16%, #e5eff7 19%, #f5f9fc 20%, #f5f9fc 30%, #e5eff7 31%, #e5eff7 34%, #f5f9fc 35%, #f5f9fc 45%, #e5eff7 46%, #e5eff7 49%, transparent 50%, transparent);
+                radial-gradient(circle at 100% 150%, #d8ecfa 24%, #c4e1f5 25%, #c4e1f5 27%, #d8ecfa 28%, #d8ecfa 36%, #c4e1f5 36%, #c4e1f5 39%, transparent 40%, transparent),
+                radial-gradient(circle at 0 150%, #d8ecfa 24%, #c4e1f5 25%, #c4e1f5 27%, #d8ecfa 28%, #d8ecfa 36%, #c4e1f5 36%, #c4e1f5 39%, transparent 40%, transparent),
+                radial-gradient(circle at 50% 100%, #c4e1f5 10%, #d8ecfa 11%, #d8ecfa 23%, #c4e1f5 24%, #c4e1f5 29%, #d8ecfa 30%, #d8ecfa 43%, #c4e1f5 44%, #c4e1f5 49%, #d8ecfa 50%, #d8ecfa 63%, #c4e1f5 64%, #c4e1f5 70%, transparent 71%, transparent),
+                radial-gradient(circle at 100% 50%, #c4e1f5 5%, #d8ecfa 6%, #d8ecfa 15%, #c4e1f5 16%, #c4e1f5 19%, #d8ecfa 20%, #d8ecfa 30%, #c4e1f5 31%, #c4e1f5 34%, #d8ecfa 35%, #d8ecfa 45%, #c4e1f5 46%, #c4e1f5 49%, transparent 50%, transparent),
+                radial-gradient(circle at 0 50%, #c4e1f5 5%, #d8ecfa 6%, #d8ecfa 15%, #c4e1f5 16%, #c4e1f5 19%, #d8ecfa 20%, #d8ecfa 30%, #c4e1f5 31%, #c4e1f5 34%, #d8ecfa 35%, #d8ecfa 45%, #c4e1f5 46%, #c4e1f5 49%, transparent 50%, transparent);
             background-size: 80px 40px;
         }
 
@@ -55,12 +55,12 @@
 
         /* 計時卡片 */
         .timer-card {
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(8px);
-            border: 1px solid #cde0ef;
+            border: 1px solid #b5d5ee;
             box-shadow:
-                0 12px 32px -12px rgba(22, 46, 77, 0.14),
-                inset 0 0 0 4px rgba(245, 249, 252, 0.9);
+                0 12px 32px -12px rgba(22, 46, 77, 0.16),
+                inset 0 0 0 4px rgba(232, 244, 253, 0.9);
         }
 
         .timer-text {
@@ -95,9 +95,9 @@
             transform: scale(0.92);
         }
         .btn-student-idle {
-            background: rgba(255, 255, 255, 0.85);
-            border: 2px solid #d5e4f0;
-            color: #9cb6cc;
+            background: rgba(255, 255, 255, 0.82);
+            border: 2px solid #b5d4eb;
+            color: #7ea1bd;
         }
         .btn-student-active {
             background: #ffffff;
