@@ -24,16 +24,11 @@
             position: relative;
         }
 
-        /* 淺藍色日式青海波（Seigaiha）背景 */
-        .seigaiha-bg {
-            background-color: #d8ecfa;
-            background-image:
-                radial-gradient(circle at 100% 150%, #d8ecfa 24%, #c4e1f5 25%, #c4e1f5 27%, #d8ecfa 28%, #d8ecfa 36%, #c4e1f5 36%, #c4e1f5 39%, transparent 40%, transparent),
-                radial-gradient(circle at 0 150%, #d8ecfa 24%, #c4e1f5 25%, #c4e1f5 27%, #d8ecfa 28%, #d8ecfa 36%, #c4e1f5 36%, #c4e1f5 39%, transparent 40%, transparent),
-                radial-gradient(circle at 50% 100%, #c4e1f5 10%, #d8ecfa 11%, #d8ecfa 23%, #c4e1f5 24%, #c4e1f5 29%, #d8ecfa 30%, #d8ecfa 43%, #c4e1f5 44%, #c4e1f5 49%, #d8ecfa 50%, #d8ecfa 63%, #c4e1f5 64%, #c4e1f5 70%, transparent 71%, transparent),
-                radial-gradient(circle at 100% 50%, #c4e1f5 5%, #d8ecfa 6%, #d8ecfa 15%, #c4e1f5 16%, #c4e1f5 19%, #d8ecfa 20%, #d8ecfa 30%, #c4e1f5 31%, #c4e1f5 34%, #d8ecfa 35%, #d8ecfa 45%, #c4e1f5 46%, #c4e1f5 49%, transparent 50%, transparent),
-                radial-gradient(circle at 0 50%, #c4e1f5 5%, #d8ecfa 6%, #d8ecfa 15%, #c4e1f5 16%, #c4e1f5 19%, #d8ecfa 20%, #d8ecfa 30%, #c4e1f5 31%, #c4e1f5 34%, #d8ecfa 35%, #d8ecfa 45%, #c4e1f5 46%, #c4e1f5 49%, transparent 50%, transparent);
-            background-size: 80px 40px;
+        /* 素雅日式淺藍背景（無花紋） */
+        .jp-sky-bg {
+            background-color: #dceefb;
+            background-image: linear-gradient(180deg, #e4f2fd 0%, #d2e8fa 100%);
+            background-attachment: fixed;
         }
 
         .font-serif-jp {
@@ -168,7 +163,7 @@
         }
     </style>
 </head>
-<body class="seigaiha-bg min-h-screen flex flex-col relative pb-24">
+<body class="jp-sky-bg min-h-screen flex flex-col relative pb-24">
 
     <!-- 頂部導航 -->
     <header class="noren-header sticky top-0 z-20">
