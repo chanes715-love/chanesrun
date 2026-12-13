@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>長安小鐵人 決戰計時表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --jp-kachiiro: #162e4d;   /* 勝色：極深藍 */
+            --jp-ai: #1f4e79;         /* 藍色：傳統藍染 */
+            --jp-asagi: #3b82a6;      /* 淺蔥：清透中藍 */
+            --jp-mizuiro: #d8e8f4;    /* 水色：淡藍邊框 */
+            --jp-washi: #f5f9fc;      /* 雲白：和紙底色 */
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--jp-washi);
+            color: var(--jp-kachiiro);
+            position: relative;
+        }
+
+        /* 淡雅日式青海波（Seigaiha）背景紋樣 */
+        .seigaiha-bg {
+            background-color: #f5f9fc;
+            background-image:
+                radial-gradient(circle at 100% 150%, #f5f9fc 24%, #e5eff7 25%, #e5eff7 27%, #f5f9fc 28%, #f5f9fc 36%, #e5eff7 36%, #e5eff7 39%, transparent 40%, transparent),
+                radial-gradient(circle at 0 150%, #f5f9fc 24%, #e5eff7 25%, #e5eff7 27%, #f5f9fc 28%, #f5f9fc 36%, #e5eff7 36%, #e5eff7 39%, transparent 40%, transparent),
+                radial-gradient(circle at 50% 100%, #e5eff7 10%, #f5f9fc 11%, #f5f9fc 23%, #e5eff7 24%, #e5eff7 29%, #f5f9fc 30%, #f5f9fc 43%, #e5eff7 44%, #e5eff7 49%, #f5f9fc 50%, #f5f9fc 63%, #e5eff7 64%, #e5eff7 70%, transparent 71%, transparent),
+                radial-gradient(circle at 100% 50%, #e5eff7 5%, #f5f9fc 6%, #f5f9fc 15%, #e5eff7 16%, #e5eff7 19%, #f5f9fc 20%, #f5f9fc 30%, #e5eff7 31%, #e5eff7 34%, #f5f9fc 35%, #f5f9fc 45%, #e5eff7 46%, #e5eff7 49%, transparent 50%, transparent),
+                radial-gradient(circle at 0 50%, #e5eff7 5%, #f5f9fc 6%, #f5f9fc 15%, #e5eff7 16%, #e5eff7 19%, #f5f9fc 20%, #f5f9fc 30%, #e5eff7 31%, #e5eff7 34%, #f5f9fc 35%, #f5f9fc 45%, #e5eff7 46%, #e5eff7 49%, transparent 50%, transparent);
+            background-size: 80px 40px;
+        }
+
+        .font-serif-jp {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        .font-timer {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* 頂部日式雙線裝飾 */
+        .noren-header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-top: 4px solid var(--jp-kachiiro);
+            border-bottom: 1px solid #cbdceb;
+            box-shadow: 0 4px 20px -6px rgba(22, 46, 77, 0.12);
+        }
+
+        /* 計時卡片 */
+        .timer-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(8px);
+            border: 1px solid #cde0ef;
+            box-shadow:
+                0 12px 32px -12px rgba(22, 46, 77, 0.14),
+                inset 0 0 0 4px rgba(245, 249, 252, 0.9);
+        }
+
+        .timer-text {
+            color: var(--jp-kachiiro);
+            text-shadow: 0 3px 12px rgba(31, 78, 121, 0.12);
+        }
+
+        /* 主控制鈕：鳴槍起跑（藍染漸層）與停止計時（墨藍深紺） */
+        .btn-main-start {
+            background: linear-gradient(135deg, #1b3b64 0%, #2b6496 100%);
+            box-shadow: 0 10px 24px -6px rgba(27, 59, 100, 0.45);
+        }
+        .btn-main-start:hover {
+            background: linear-gradient(135deg, #152e4f 0%, #225480 100%);
+            box-shadow: 0 14px 28px -6px rgba(27, 59, 100, 0.55);
+        }
+
+        .btn-main-stop {
+            background: linear-gradient(135deg, #2d3e50 0%, #0f1f33 100%);
+            box-shadow: 0 10px 24px -6px rgba(15, 31, 51, 0.45);
+        }
+        .btn-main-stop:hover {
+            background: linear-gradient(135deg, #1f2e3d 0%, #091421 100%);
+        }
+
+        /* 座號按鈕狀態 */
+        .btn-circle-student {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 10px -2px rgba(31, 78, 121, 0.12);
+        }
+        .btn-circle-student:not(:disabled):active {
+            transform: scale(0.92);
+        }
+        .btn-student-idle {
+            background: rgba(255, 255, 255, 0.85);
+            border: 2px solid #d5e4f0;
+            color: #9cb6cc;
+        }
+        .btn-student-active {
+            background: #ffffff;
+            border: 2.5px solid #2b6496;
+            color: #162e4d;
+            box-shadow: 0 6px 14px -4px rgba(31, 78, 121, 0.22);
+        }
+        .btn-student-active:hover {
+            background: #edf5fb;
+            border-color: #162e4d;
+            transform: translateY(-2px);
+        }
+        .btn-student-done {
+            background: linear-gradient(145deg, #1d4973 0%, #3274a6 100%);
+            border: 2px solid #162e4d;
+            color: #ffffff;
+            transform: scale(0.95);
+            box-shadow: inset 0 2px 6px rgba(11, 27, 46, 0.35);
+        }
+
+        /* 成績表格 */
+        .result-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .result-table th, .result-table td {
+            border-bottom: 1px solid #d8e7f3;
+            padding: 10px 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .result-table th {
+            background: linear-gradient(90deg, #162e4d, #255785);
+            color: #f8fbfe;
+            position: sticky;
+            top: 0;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+        .result-table tbody tr:nth-child(even) {
+            background-color: #f4f9fd;
+        }
+        .result-table tbody tr:hover {
+            background-color: #e7f2fa;
+        }
+
+        /* 隱藏數字輸入框上下箭頭 */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* 日式落款印記風格 */
+        .jp-seal {
+            border: 1.5px solid #255785;
+            background: rgba(255, 255, 255, 0.92);
+            color: #1b3b64;
+            letter-spacing: 0.14em;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="seigaiha-bg min-h-screen flex flex-col relative pb-24">
+
+    <!-- 頂部導航 -->
+    <header class="noren-header sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+
+            <!-- 可點擊修改的標題 -->
+            <div class="flex items-center gap-2.5 cursor-pointer hover:opacity-80 transition group" onclick="editTitle()" title="點擊修改賽事名稱">
+                <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#162e4d] text-white flex items-center justify-center shadow-sm shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </span>
+                <h1 class="font-serif-jp text-xl sm:text-3xl font-black text-[#162e4d] tracking-widest flex items-center gap-2">
+                    <span id="mainTitleText">長安小鐵人</span>
+                    <span class="text-sm sm:text-lg font-bold text-[#3b82a6] border-l-2 border-[#bdd6ea] pl-2 tracking-wider">決戰計時</span>
+                </h1>
+                <!-- 編輯小圖示 -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5 text-[#3b82a6] opacity-50 group-hover:opacity-100 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+            </div>
+
+            <!-- 可修改且會記憶的人數輸入框 -->
+            <div class="flex items-center gap-1.5 sm:gap-2 bg-[#edf5fb] text-[#1b3b64] px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm border border-[#c7dced]">
+                <label for="studentCountInput" class="whitespace-nowrap tracking-wide">參賽人數</label>
+                <input type="number" id="studentCountInput" min="1" max="100"
+                       class="w-11 sm:w-14 bg-white border border-[#9fc2de] rounded-md px-1 py-0.5 text-center text-[#162e4d] focus:outline-none focus:ring-2 focus:ring-[#3b82a6] font-black shadow-sm"
+                       onchange="updateStudentCount()">
+                <span class="whitespace-nowrap">名</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow container mx-auto px-3 sm:px-4 py-6 sm:py-9 flex flex-col items-center w-full">
+
+        <div id="timerSection" class="w-full flex flex-col items-center">
+            <!-- 日式勝色計時牌 -->
+            <div class="timer-card rounded-2xl px-6 py-5 sm:px-12 sm:py-7 mb-6 sm:mb-8 text-center w-full max-w-xl">
+                <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold text-[#3b82a6] tracking-[0.25em] mb-1">
+                    <span class="w-4 h-[1px] bg-[#9fc2de]"></span>
+                    <span>計時看板</span>
+                    <span class="w-4 h-[1px] bg-[#9fc2de]"></span>
+                </div>
+                <div id="timerDisplay" class="timer-text font-timer text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-wider tabular-nums leading-none my-1">
+                    00:00.00
+                </div>
+                <div class="text-[#5c89ab] font-bold text-[11px] sm:text-xs mt-2 uppercase tracking-[0.28em]">MIN : SEC . MS</div>
+                <div id="startTimeDisplay" class="text-[#1f4e79] font-medium mt-2 min-h-[1.25rem] text-xs sm:text-sm tracking-wide"></div>
+            </div>
+
+            <!-- 主控制鈕 -->
+            <button id="mainControlBtn" onclick="toggleTimer()"
+                    class="btn-main-start mb-7 sm:mb-10 px-8 py-3.5 sm:px-14 sm:py-4 text-lg sm:text-2xl font-bold tracking-[0.18em] rounded-full text-white transform transition hover:-translate-y-0.5 focus:outline-none ring-4 ring-[#d4e6f4] w-11/12 max-w-xs sm:max-w-none border border-white/40 flex items-center justify-center gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>鳴槍起跑</span>
+            </button>
+
+            <!-- 學生按鈕網格 -->
+            <div id="studentGrid" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2.5 sm:gap-4 w-full max-w-5xl mb-8 px-1 sm:px-0 justify-items-center">
+                <!-- 按鈕由 JS 生成 -->
+            </div>
+
+            <!-- 成績表格 -->
+            <div id="resultSection" class="w-full max-w-3xl hidden animate-fade-in-up">
+                <div class="bg-white/95 backdrop-blur rounded-2xl shadow-xl overflow-hidden border border-[#c7dced]">
+                    <div class="px-5 py-4 bg-[#edf5fb] border-b border-[#cde0ef] flex flex-wrap justify-between items-center gap-3">
+                        <h3 class="font-serif-jp text-lg sm:text-xl font-black text-[#162e4d] tracking-widest flex items-center gap-2">
+                            <span class="inline-block w-1.5 h-5 bg-[#255785] rounded-full"></span>
+                            完賽成績榜
+                        </h3>
+                        <button onclick="uploadToGoogleSheets()" class="flex items-center gap-2 bg-[#162e4d] text-white px-4 py-2 rounded-lg hover:bg-[#1f4e79] text-sm font-bold shadow-sm transition transform hover:-translate-y-0.5 tracking-wider">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#8cc2e8]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            上傳雲端
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto p-4">
+                        <table class="w-full result-table rounded-lg overflow-hidden border border-[#d8e7f3]" id="scoreTable">
+                            <thead>
+                                <tr>
+                                    <th class="w-1/3 text-sm sm:text-base">選手座號</th>
+                                    <th class="w-1/3 text-sm sm:text-base">衝線成績</th>
+                                    <th class="w-1/3 text-sm sm:text-base">狀態</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scoreTableBody" class="text-[#1b3b64] font-medium"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部功能區 -->
+    <footer class="fixed bottom-0 left-0 w-full p-3 sm:p-4 pointer-events-none flex justify-between items-end z-20">
+        <button id="resetBtn" onclick="resetAll()" class="pointer-events-auto bg-white/95 backdrop-blur text-[#1f4e79] border border-[#b4d0e7] px-4 py-2 sm:px-5 sm:py-2 rounded-full shadow-md hover:bg-[#edf5fb] hover:border-[#2b6496] hover:text-[#162e4d] font-bold transition flex items-center gap-1.5 text-sm sm:text-base tracking-wide">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            重新賽事
+        </button>
+        <div class="jp-seal font-serif-jp px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-md shadow-sm font-bold pointer-events-auto ml-auto text-xs sm:text-sm">
+            文君製作
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // ▼▼▼ 請將您的 Google Apps Script 網址貼在下方 ▼▼▼
+        // =========================================================================
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNVOI_F8RsS_ChVKZw5t8J_Q8B00NqaNvnhVn3QmAl548U6ZB3_8R6XBVcgdbbCoUMyg/exec";
+        // =========================================================================
+
+        // 從 LocalStorage 讀取紀錄，若無則使用預設值
+        let totalStudents = parseInt(localStorage.getItem('savedStudentCount')) || 24;
+        let appTitle = localStorage.getItem('savedAppTitle') || "長安小鐵人";
+
+        let timerInterval;
+        let startTime = 0;
+        let runStartTimestamp = "";
+        let elapsedTime = 0;
+        let isRunning = false;
+        let studentResults = {};
+
+        const START_BTN_HTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>鳴槍起跑</span>`;
+
+        const STOP_BTN_HTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+            </svg>
+            <span>停止計時</span>`;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('mainTitleText').textContent = appTitle;
+            document.title = `${appTitle} 決戰計時表`;
+            document.getElementById('studentCountInput').value = totalStudents;
+            generateStudents();
+        });
+
+        // ==================== 修改標題邏輯 ====================
+        async function editTitle() {
+            const { value: newTitle } = await Swal.fire({
+                title: '修改賽事名稱',
+                input: 'text',
+                inputValue: appTitle,
+                inputPlaceholder: '請輸入新的名稱（例如：五年三班）',
+                showCancelButton: true,
+                confirmButtonColor: '#1f4e79',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: '儲存',
+                cancelButtonText: '取消',
+                inputValidator: (value) => {
+                    if (!value.trim()) {
+                        return '名稱不能為空白！';
+                    }
+                }
+            });
+
+            if (newTitle) {
+                appTitle = newTitle.trim();
+                localStorage.setItem('savedAppTitle', appTitle);
+                document.getElementById('mainTitleText').textContent = appTitle;
+                document.title = `${appTitle} 決戰計時表`;
+
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true,
+                });
+                Toast.fire({ icon: 'success', title: '賽事名稱已更新' });
+            }
+        }
+
+        // ==================== 修改人數邏輯 ====================
+        function updateStudentCount() {
+            if (isRunning) {
+                Swal.fire({
+                    title: '賽事進行中',
+                    text: '請先「停止計時」才能更改人數！',
+                    icon: 'warning',
+                    confirmButtonColor: '#1f4e79'
+                });
+                document.getElementById('studentCountInput').value = totalStudents;
+                return;
+            }
+
+            if (Object.keys(studentResults).length > 0) {
+                Swal.fire({
+                    title: '將清空當前成績',
+                    text: '更改人數會重置目前的版面與成績，您確定要繼續嗎？',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#1f4e79',
+                    cancelButtonColor: '#94a3b8',
+                    confirmButtonText: '確定更改',
+                    cancelButtonText: '取消'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        applyStudentCountChange();
+                    } else {
+                        document.getElementById('studentCountInput').value = totalStudents;
+                    }
+                });
+            } else {
+                applyStudentCountChange();
+            }
+        }
+
+        function applyStudentCountChange() {
+            let newVal = parseInt(document.getElementById('studentCountInput').value);
+            if (isNaN(newVal) || newVal < 1) newVal = 1;
+            if (newVal > 100) newVal = 100;
+
+            document.getElementById('studentCountInput').value = newVal;
+            totalStudents = newVal;
+            localStorage.setItem('savedStudentCount', totalStudents);
+
+            startTime = 0;
+            elapsedTime = 0;
+            runStartTimestamp = "";
+            studentResults = {};
+            document.getElementById('timerDisplay').textContent = "00:00.00";
+            document.getElementById('startTimeDisplay').textContent = "";
+            document.getElementById('resultSection').classList.add('hidden');
+
+            generateStudents();
+
+            const Toast = Swal.mixin({
+                toast: true, position: 'top-end', showConfirmButton: false, timer: 1500
+            });
+            Toast.fire({ icon: 'success', title: `人數已更新為 ${totalStudents} 名` });
+        }
+
+        function generateStudents() {
+            const grid = document.getElementById('studentGrid');
+            const tableBody = document.getElementById('scoreTableBody');
+            grid.innerHTML = '';
+            tableBody.innerHTML = '';
+            studentResults = {};
+
+            for (let i = 1; i <= totalStudents; i++) {
+                const btn = document.createElement('button');
+                btn.id = `student-${i}`;
+                btn.dataset.seat = String(i);
+                btn.className = 'btn-circle-student btn-student-idle w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full text-lg sm:text-2xl font-black flex flex-col items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#3b82a6] p-0 leading-tight';
+                btn.textContent = i;
+                btn.onclick = () => recordTime(i);
+                btn.disabled = true;
+                grid.appendChild(btn);
+            }
+        }
+
+        function formatTime(ms) {
+            const date = new Date(ms);
+            const m = date.getUTCMinutes().toString().padStart(2, '0');
+            const s = date.getUTCSeconds().toString().padStart(2, '0');
+            const msText = Math.floor(date.getUTCMilliseconds() / 10).toString().padStart(2, '0');
+            return `${m}:${s}.${msText}`;
+        }
+
+        function getCurrentDateTimeStr() {
+            const now = new Date();
+            return now.toLocaleString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        }
+
+        function setMainBtnMode(running) {
+            const btn = document.getElementById('mainControlBtn');
+            if (running) {
+                btn.innerHTML = STOP_BTN_HTML;
+                btn.classList.remove('btn-main-start', 'ring-[#d4e6f4]');
+                btn.classList.add('btn-main-stop', 'ring-slate-300');
+            } else {
+                btn.innerHTML = START_BTN_HTML;
+                btn.classList.remove('btn-main-stop', 'ring-slate-300');
+                btn.classList.add('btn-main-start', 'ring-[#d4e6f4]');
+            }
+        }
+
+        function toggleTimer() {
+            const studentBtns = document.querySelectorAll('#studentGrid button');
+            const startTimeDisplay = document.getElementById('startTimeDisplay');
+
+            if (!isRunning) {
+                isRunning = true;
+                startTime = Date.now() - elapsedTime;
+                if (!runStartTimestamp) {
+                    runStartTimestamp = getCurrentDateTimeStr();
+                    startTimeDisplay.textContent = `起跑時間：${runStartTimestamp}`;
+                }
+                timerInterval = setInterval(() => {
+                    elapsedTime = Date.now() - startTime;
+                    document.getElementById('timerDisplay').textContent = formatTime(elapsedTime);
+                }, 30);
+
+                setMainBtnMode(true);
+
+                studentBtns.forEach(b => {
+                    const seat = b.dataset.seat;
+                    if (!studentResults[seat]) {
+                        b.disabled = false;
+                        b.classList.remove('btn-student-idle');
+                        b.classList.add('btn-student-active');
+                    }
+                });
+                document.getElementById('resultSection').classList.add('hidden');
+            } else {
+                clearInterval(timerInterval);
+                isRunning = false;
+                setMainBtnMode(false);
+                studentBtns.forEach(b => b.disabled = true);
+                renderResultTable();
+            }
+        }
+
+        function recordTime(seatNum) {
+            if (!isRunning) return;
+            const currentTimeStr = formatTime(elapsedTime);
+            studentResults[seatNum] = currentTimeStr;
+            const btn = document.getElementById(`student-${seatNum}`);
+            btn.disabled = true;
+            btn.classList.remove('btn-student-active', 'btn-student-idle');
+            btn.classList.add('btn-student-done');
+            btn.innerHTML = `<span class="leading-none">${seatNum}</span><span class="font-timer text-[10px] sm:text-xs font-bold mt-1 tracking-wide opacity-90">${currentTimeStr.split('.')[0]}</span>`;
+        }
+
+        function renderResultTable() {
+            const tableBody = document.getElementById('scoreTableBody');
+            tableBody.innerHTML = '';
+            for (let i = 1; i <= totalStudents; i++) {
+                const time = studentResults[i] || '--:--.--';
+                const status = studentResults[i]
+                    ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold bg-[#e2effa] text-[#162e4d] border border-[#b9d4ea]">完賽</span>'
+                    : '<span class="text-slate-400 text-xs sm:text-sm">未完賽</span>';
+                const row = `<tr class="transition"><td class="font-bold text-sm sm:text-lg">${i}</td><td class="font-timer text-sm sm:text-lg font-bold">${time}</td><td>${status}</td></tr>`;
+                tableBody.innerHTML += row;
+            }
+            document.getElementById('resultSection').classList.remove('hidden');
+            setTimeout(() => document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+
+        function resetAll() {
+            Swal.fire({
+                title: '重新賽事？',
+                text: '成績將全面清空，準備下一場賽事。',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#1f4e79',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: '確定重置',
+                cancelButtonText: '取消'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    clearInterval(timerInterval);
+                    isRunning = false;
+                    startTime = 0;
+                    elapsedTime = 0;
+                    runStartTimestamp = "";
+                    studentResults = {};
+                    document.getElementById('timerDisplay').textContent = "00:00.00";
+                    document.getElementById('startTimeDisplay').textContent = "";
+                    setMainBtnMode(false);
+                    document.getElementById('resultSection').classList.add('hidden');
+                    generateStudents();
+                    Swal.fire({
+                        title: '已重置',
+                        text: '賽道已清空，隨時可以起跑！',
+                        icon: 'success',
+                        confirmButtonColor: '#1f4e79'
+                    });
+                }
+            });
+        }
+
+        async function uploadToGoogleSheets() {
+            if (Object.keys(studentResults).length === 0) {
+                Swal.fire({ title: '沒有紀錄', text: '請先鳴槍起跑並記錄成績', icon: 'info', confirmButtonColor: '#1f4e79' });
+                return;
+            }
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("EXAMPLE") || GOOGLE_SCRIPT_URL.length < 10) {
+                Swal.fire({ title: '尚未綁定雲端', html: `請修改 html 原始碼中的 <b>GOOGLE_SCRIPT_URL</b>`, icon: 'error', confirmButtonColor: '#1f4e79' });
+                return;
+            }
+
+            const studentsData = [];
+            for (let i = 1; i <= totalStudents; i++) {
+                if (studentResults[i]) studentsData.push({ seat: i, time: studentResults[i] });
+            }
+            const payload = { header: runStartTimestamp || getCurrentDateTimeStr(), data: studentsData };
+
+            Swal.fire({ title: '上傳戰績中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            try {
+                const formData = new FormData();
+                formData.append('payload', JSON.stringify(payload));
+                await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: formData, mode: 'no-cors' });
+                Swal.fire({ title: '上傳成功', text: '成績已送達 Google 試算表！', icon: 'success', confirmButtonColor: '#1f4e79' });
+            } catch (error) {
+                Swal.fire({ title: '上傳失敗', text: '請檢查網路連線或網址設定', icon: 'error', confirmButtonColor: '#1f4e79' });
+            }
+        }
+    </script>
+</body>
+</html>
