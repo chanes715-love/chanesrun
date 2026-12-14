@@ -186,13 +186,24 @@
                 </svg>
             </div>
 
-            <!-- 可修改且會記憶的人數輸入框 -->
-            <div class="flex items-center gap-1.5 sm:gap-2 bg-[#edf5fb] text-[#1b3b64] px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm border border-[#c7dced]">
-                <label for="studentCountInput" class="whitespace-nowrap tracking-wide">參賽人數</label>
-                <input type="number" id="studentCountInput" min="1" max="100"
-                       class="w-11 sm:w-14 bg-white border border-[#9fc2de] rounded-md px-1 py-0.5 text-center text-[#162e4d] focus:outline-none focus:ring-2 focus:ring-[#3b82a6] font-black shadow-sm"
-                       onchange="updateStudentCount()">
-                <span class="whitespace-nowrap">名</span>
+            <!-- 班級與人數設定區 -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- 可輸入且會記憶的班級名稱 -->
+                <div class="flex items-center gap-1.5 sm:gap-2 bg-[#edf5fb] text-[#1b3b64] px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm border border-[#c7dced]">
+                    <label for="classNameInput" class="whitespace-nowrap tracking-wide">班級</label>
+                    <input type="text" id="classNameInput" placeholder="例：五年一班" maxlength="20"
+                           class="w-24 sm:w-28 bg-white border border-[#9fc2de] rounded-md px-2 py-0.5 text-center text-[#162e4d] placeholder:text-[#9cb6cc] placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#3b82a6] font-bold shadow-sm"
+                           oninput="updateClassName()">
+                </div>
+
+                <!-- 可修改且會記憶的人數輸入框 -->
+                <div class="flex items-center gap-1.5 sm:gap-2 bg-[#edf5fb] text-[#1b3b64] px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm border border-[#c7dced]">
+                    <label for="studentCountInput" class="whitespace-nowrap tracking-wide">參賽人數</label>
+                    <input type="number" id="studentCountInput" min="1" max="100"
+                           class="w-11 sm:w-14 bg-white border border-[#9fc2de] rounded-md px-1 py-0.5 text-center text-[#162e4d] focus:outline-none focus:ring-2 focus:ring-[#3b82a6] font-black shadow-sm"
+                           onchange="updateStudentCount()">
+                    <span class="whitespace-nowrap">名</span>
+                </div>
             </div>
         </div>
     </header>
@@ -205,7 +216,7 @@
             <div class="timer-card rounded-2xl px-6 py-5 sm:px-12 sm:py-7 mb-6 sm:mb-8 text-center w-full max-w-xl">
                 <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold text-[#3b82a6] tracking-[0.25em] mb-1">
                     <span class="w-4 h-[1px] bg-[#9fc2de]"></span>
-                    <span>計時看板</span>
+                    <span id="timerClassLabel">計時看板</span>
                     <span class="w-4 h-[1px] bg-[#9fc2de]"></span>
                 </div>
                 <div id="timerDisplay" class="timer-text font-timer text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-wider tabular-nums leading-none my-1">
@@ -234,9 +245,10 @@
             <div id="resultSection" class="w-full max-w-3xl hidden animate-fade-in-up">
                 <div class="bg-white/95 backdrop-blur rounded-2xl shadow-xl overflow-hidden border border-[#c7dced]">
                     <div class="px-5 py-4 bg-[#edf5fb] border-b border-[#cde0ef] flex flex-wrap justify-between items-center gap-3">
-                        <h3 class="font-serif-jp text-lg sm:text-xl font-black text-[#162e4d] tracking-widest flex items-center gap-2">
+                        <h3 class="font-serif-jp text-lg sm:text-xl font-black text-[#162e4d] tracking-widest flex items-center gap-2 flex-wrap">
                             <span class="inline-block w-1.5 h-5 bg-[#255785] rounded-full"></span>
-                            完賽成績榜
+                            <span>完賽成績榜</span>
+                            <span id="resultClassBadge" class="hidden text-xs sm:text-sm font-sans font-bold tracking-normal px-2.5 py-0.5 rounded-full bg-white text-[#1f4e79] border border-[#b5d5ee]"></span>
                         </h3>
                         <button onclick="uploadToGoogleSheets()" class="flex items-center gap-2 bg-[#162e4d] text-white px-4 py-2 rounded-lg hover:bg-[#1f4e79] text-sm font-bold shadow-sm transition transform hover:-translate-y-0.5 tracking-wider">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#8cc2e8]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -285,6 +297,7 @@
         // 從 LocalStorage 讀取紀錄，若無則使用預設值
         let totalStudents = parseInt(localStorage.getItem('savedStudentCount')) || 24;
         let appTitle = localStorage.getItem('savedAppTitle') || "長安小鐵人";
+        let className = localStorage.getItem('savedClassName') || "";
 
         let timerInterval;
         let startTime = 0;
@@ -311,8 +324,37 @@
             document.getElementById('mainTitleText').textContent = appTitle;
             document.title = `${appTitle} 決戰計時表`;
             document.getElementById('studentCountInput').value = totalStudents;
+            document.getElementById('classNameInput').value = className;
+            syncClassDisplay();
             generateStudents();
         });
+
+        // ==================== 班級名稱邏輯 ====================
+        function updateClassName() {
+            className = document.getElementById('classNameInput').value.trim();
+            localStorage.setItem('savedClassName', className);
+            syncClassDisplay();
+        }
+
+        function syncClassDisplay() {
+            const timerLabel = document.getElementById('timerClassLabel');
+            const resultBadge = document.getElementById('resultClassBadge');
+            if (className) {
+                timerLabel.textContent = `${className} · 計時看板`;
+                resultBadge.textContent = className;
+                resultBadge.classList.remove('hidden');
+            } else {
+                timerLabel.textContent = '計時看板';
+                resultBadge.textContent = '';
+                resultBadge.classList.add('hidden');
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
 
         // ==================== 修改標題邏輯 ====================
         async function editTitle() {
@@ -439,7 +481,7 @@
 
         function getCurrentDateTimeStr() {
             const now = new Date();
-            return now.toLocaleString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            return now.toLocaleString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
         }
 
         function setMainBtnMode(running) {
@@ -560,18 +602,48 @@
                 return;
             }
 
+            let currentClass = document.getElementById('classNameInput').value.trim();
+            if (!currentClass) {
+                const { isConfirmed, value } = await Swal.fire({
+                    title: '加註班級名稱',
+                    text: '填入後將存為「班級-日期時間」（留空則僅記錄日期時間）',
+                    input: 'text',
+                    inputPlaceholder: '例：五年一班',
+                    showCancelButton: true,
+                    confirmButtonColor: '#1f4e79',
+                    cancelButtonColor: '#94a3b8',
+                    confirmButtonText: '確定上傳',
+                    cancelButtonText: '取消'
+                });
+                if (!isConfirmed) return;
+                currentClass = (value || '').trim();
+                if (currentClass) {
+                    className = currentClass;
+                    document.getElementById('classNameInput').value = className;
+                    localStorage.setItem('savedClassName', className);
+                    syncClassDisplay();
+                }
+            }
+
             const studentsData = [];
             for (let i = 1; i <= totalStudents; i++) {
                 if (studentResults[i]) studentsData.push({ seat: i, time: studentResults[i] });
             }
-            const payload = { header: runStartTimestamp || getCurrentDateTimeStr(), data: studentsData };
+            const timestampStr = runStartTimestamp || getCurrentDateTimeStr();
+            const headerText = currentClass ? `${currentClass}-${timestampStr}` : timestampStr;
+            const payload = { header: headerText, data: studentsData };
 
             Swal.fire({ title: '上傳戰績中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             try {
                 const formData = new FormData();
                 formData.append('payload', JSON.stringify(payload));
                 await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: formData, mode: 'no-cors' });
-                Swal.fire({ title: '上傳成功', text: '成績已送達 Google 試算表！', icon: 'success', confirmButtonColor: '#1f4e79' });
+                Swal.fire({
+                    title: '上傳成功',
+                    html: `成績已送達 Google 試算表！<br><span class="text-sm text-slate-600 mt-1 inline-block">欄位標題：<b>${escapeHtml(headerText)}</b></span>`,
+                    icon: 'success',
+                    confirmButtonColor: '#1f4e79'
+                });
             } catch (error) {
                 Swal.fire({ title: '上傳失敗', text: '請檢查網路連線或網址設定', icon: 'error', confirmButtonColor: '#1f4e79' });
             }
